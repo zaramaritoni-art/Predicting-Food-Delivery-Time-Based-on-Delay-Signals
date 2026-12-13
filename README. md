@@ -1,0 +1,95 @@
+# Predicting Food Delivery Time Based on Delay Signals
+
+*Machine Learning 1 · BS Computer Science · Kolehiyo ng Lungsod ng Lipa*
+
+This project predicts how many minutes a food delivery order will take, using delay signals known when the order is dispatched: traffic, weather, festival days, city type, multi-drop trips and distance. It is treated as a regression task, and the whole workflow is built in *Orange Data Mining*.
+
+## Members
+
+| Member | Role |
+|---|---|
+| Sadiangcolor, Dustine S. | Project and Documentation Lead |
+| Zara, Maritoni B. | Data Engineer |
+| Bernandino, Carlo James L. | ML Engineer |
+| Yponla, Dexter M. | ML Engineer |
+| Calvo, James Cyrill Y. | Analyst |
+
+## Dataset
+
+| Item | Details |
+|---|---|
+| Title | Food Delivery Dataset (train.csv) |
+| Source | Kaggle, uploaded by gauravmalik26: https://www.kaggle.com/datasets/gauravmalik26/food-delivery-dataset |
+| Original source | Amazon Business Research Analyst Hiring Challenge 2022 (training set) |
+| License | No formal license; the uploader encourages use for skill-building. Used for education only |
+| Retrieved | November 26, 2026 |
+| Size | 45,593 orders, 20 columns |
+| Coverage | Indian cities, 11 February – 6 April 2022 |
+| Target | Time_taken: delivery time in minutes |
+
+Only train.csv was used. test.csv and Sample_Submission.csv have no true delivery times, so they were left out.
+
+## Repository Contents
+
+| File | Description |
+|---|---|
+| *.ows | Orange workflow: cleaning, EDA and modeling |
+| train.csv | Raw dataset (or see the Kaggle link above) |
+| *.pdf | IEEE conference paper |
+| *.pptx | Presentation slides (if any) |
+
+## Workflow
+
+The Orange workflow has 21 widgets in three parts.
+
+*A. Data cleaning (Steps 1–9)*
+1. *File:* loads train.csv and sets IDs and order time as meta attributes.
+2. *Unique:* removes duplicate orders.
+3. *Select Rows:* removes 2,001 rows whose categories were stored as the text "NaN".
+4. *Edit Domain:* fixes labels (e.g. removes the "conditions " prefix from weather).
+5. *Formula:* converts the target to minutes and adds Distance_km (haversine distance).
+6. *Select Columns:* sets the target and keeps 11 features.
+7. *Impute:* fills missing age and ratings with the average, and extra orders with the most common value.
+8. *Select Rows:* validates ranges (rider age ≥ 18, ratings ≤ 5).
+9. *Save Data:* exports the cleaned data.
+
+Result: *43,586 clean orders with 11 features.*
+
+*B. Exploratory data analysis:* Distributions, Box Plot (ANOVA / t-test), Scatter Plot and Correlations.
+
+*C. Modeling (Steps 10–14):* 80/20 split with Data Sampler, Linear Regression (Ridge) and Random Forest, 5-fold cross-validation in Test and Score, then Predictions on the 20% test set.
+
+## Key Findings
+
+| Delay signal | Effect on average delivery time |
+|---|---|
+| City type | Semi-Urban 49.7 min vs Urban 23.1 min |
+| Extra orders on the trip | 3 extra orders: 47.8 min vs none: 23.1 min |
+| Festival day | +19.4 min (45.5 vs 26.1 min) |
+| Traffic | Low 21.4 min → Jam 31.3 min |
+| Weather | Cloudy/Fog about 7 min slower than Sunny |
+
+## Results (5-fold cross-validation, 34,869 training orders)
+
+| Model | RMSE (min) | MAE (min) | R² |
+|---|---|---|---|
+| Linear Regression (Ridge, α = 10) | 5.90 | 4.70 | 0.602 |
+| *Random Forest (100 trees, depth 6)* | *5.39* | *4.26* | *0.667* |
+
+The *Random Forest* performed best, predicting delivery time within about *4.3 minutes* on average. It beats the linear model because delay effects such as festivals and multi-drop trips cause sudden jumps rather than straight-line changes.
+
+## How to Run
+
+1. Install *Orange Data Mining*: https://orangedatamining.com/download/
+2. Download train.csv from the Kaggle link above, or use the copy in this repository.
+3. Keep train.csv in the *same folder* as the .ows file.
+4. Open the .ows file in Orange.
+5. If the File widget is empty, double-click it and re-select train.csv.
+6. Open *Test and Score* and *Predictions* to see the results.
+
+## References
+
+1. J. Demšar et al., "Orange: Data mining toolbox in Python," J. Mach. Learn. Res., vol. 14, pp. 2349–2353, 2013.
+2. gauravmalik26, "Food Delivery Dataset," Kaggle.
+3. L. Breiman, "Random forests," Mach. Learn., vol. 45, no. 1, pp. 5–32, 2001.
+4. A. E. Hoerl and R. W. Kennard, "Ridge regression: Biased estimation for nonorthogonal problems," Technometrics, vol. 12, no. 1, pp. 55–67, 1970.
